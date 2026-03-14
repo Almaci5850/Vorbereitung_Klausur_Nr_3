@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q1 Analytische Geometrie - Interaktives Skript</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" xintegrity="sha384-n8MVd4RsJOPa04y1mzz92jCCa/O/yW09R/hdX/Q1A0rXmBv3tB7S6N0xYhR0O2kX" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" xintegrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" xintegrity="sha384-+VBxd3r6XgURycqtZ117b0lpi01O01zIQrbgrrji+VQ8LvdA/3RJQ07C18D4Qos/" crossorigin="anonymous"></script>
+
+    <!-- Chosen Palette: Slate & Indigo (Academic, calm, high contrast for math readability) -->
+    <!-- Application Structure Plan: The SPA uses a sidebar-navigation layout (or bottom nav on mobile) to segment the extensive study material into digestible chunks: Home (Intro), Theory (Interactive topic explorer), Practice (Accordion-style flashcards for self-testing), and Mixed Exercises (Tabbed mock exams). -->
+    <!-- Visualization & Content Choices: 
+         1. Theory & Math: Goal -> Inform -> KaTeX formatted text blocks -> Tabbed interaction -> Best for rendering LaTeX matrix math clearly without SVG.
+         2. Practice/Exams: Goal -> Organize/Test -> Accordion/Reveal cards -> Click to reveal -> Encourages active recall testing.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; overflow-x: hidden; }
+        .math-block { overflow-x: auto; padding: 0.5rem 0; }
+        .tab-active { background-color: #e0e7ff; color: #4338ca; border-left: 4px solid #4f46e5; font-weight: 600; }
+        .tab-inactive { hover:background-color: #f1f5f9; color: #475569; border-left: 4px solid transparent; }
+        
+        /* Hide scrollbar for cleaner UI but allow scroll */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row h-screen">
+
+    <!-- Mobile Header -->
+    <header class="md:hidden bg-indigo-700 text-white p-4 flex justify-between items-center shadow-md z-20">
+        <h1 class="text-lg font-bold">Q1 Mathe Skript</h1>
+        <button id="mobile-menu-btn" class="text-2xl focus:outline-none">&#9776;</button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="bg-white w-full md:w-64 h-full shadow-xl flex flex-col transition-transform transform -translate-x-full md:translate-x-0 absolute md:relative z-10">
+        <div class="p-6 hidden md:block bg-indigo-700 text-white">
+            <h1 class="text-xl font-bold tracking-wider">Geometrie Q1</h1>
+            <p class="text-indigo-200 text-sm mt-1">Interaktives Skript</p>
+        </div>
+        <ul class="flex flex-col py-4 overflow-y-auto flex-grow">
+            <li><button onclick="nav('home')" id="btn-home" class="w-full text-left px-6 py-3 tab-active transition-colors duration-150 flex items-center gap-2">&#8962; Startseite</button></li>
+            <li><button onclick="nav('theory')" id="btn-theory" class="w-full text-left px-6 py-3 tab-inactive transition-colors duration-150 flex items-center gap-2">&#128214; Theorie & Wissen</button></li>
+            <li><button onclick="nav('practice')" id="btn-practice" class="w-full text-left px-6 py-3 tab-inactive transition-colors duration-150 flex items-center gap-2">&#9999; Übungsaufgaben</button></li>
+            <li><button onclick="nav('exams')" id="btn-exams" class="w-full text-left px-6 py-3 tab-inactive transition-colors duration-150 flex items-center gap-2">&#128203; Vermischte Übungen</button></li>
+        </ul>
+        <div class="p-4 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 text-center">
+            TI-CAS Nspire Edition
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-screen overflow-y-auto bg-slate-50 p-4 md:p-8 relative w-full">
+        
+        <!-- SECTION: HOME -->
+        <section id="sec-home" class="max-w-4xl mx-auto block animate-fade-in">
+            <div class="bg-white rounded-xl shadow-sm p-8 border border-slate-100">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4">Willkommen zur Klausurvorbereitung!</h2>
+                <p class="text-slate-600 mb-6 text-lg">Liebe Schülerinnen und Schüler des Q1 Grundkurses Mathematik, dieses interaktive Selbstlernskript begleitet euch bei der Vorbereitung auf die Klausur. Dieses Skript ersetzt nicht eure Mitschriften aus dem Unterricht. Es ist eher als Zusatz gedacht.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="border border-slate-200 p-5 rounded-lg hover:shadow-md transition bg-white cursor-pointer" onclick="nav('theory')">
+                        <div class="text-3xl mb-2">&#128214;</div>
+                        <h4 class="font-bold text-lg mb-1">1. Theorie lesen</h4>
+                        <p class="text-slate-600 text-sm">Wiederhole die Konzepte von Vektoren bis zum Schattenwurf mit erklärten Beispielen.</p>
+                    </div>
+                    <div class="border border-slate-200 p-5 rounded-lg hover:shadow-md transition bg-white cursor-pointer" onclick="nav('practice')">
+                        <div class="text-3xl mb-2">&#9999;</div>
+                        <h4 class="font-bold text-lg mb-1">2. Aufgaben Üben</h4>
+                        <p class="text-slate-600 text-sm">Insgesamt 50 gezielte Aufgaben zum Selbstrechnen mit ausklappbaren Lösungswegen.</p>
+                    </div>
+                    <div class="border border-slate-200 p-5 rounded-lg hover:shadow-md transition bg-white cursor-pointer" onclick="nav('exams')">
+                        <div class="text-3xl mb-2">&#128203;</div>
+                        <h4 class="font-bold text-lg mb-1">3. Vermischte Übungen</h4>
+                        <p class="text-slate-600 text-sm">5 komplexe Übungssets mit und ohne Sachkontext auf Klausurniveau (HMF & CAS Teile).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: THEORY -->
+        <section id="sec-theory" class="hidden h-full flex-col">
+            <div class="mb-4">
+                <h2 class="text-2xl font-bold text-slate-800">Theorie & Grundlagen</h2>
+                <p class="text-slate-600">Wähle ein Thema aus der Liste, um Definitionen und Beispiele zu laden. Jedes Thema entspricht einem Schwerpunkt der Klausur.</p>
+            </div>
+            
+            <div class="flex flex-col md:flex-row gap-6 flex-1 overflow-hidden">
+                <!-- Theory Navigation -->
+                <div class="w-full md:w-1/3 bg-white rounded-xl shadow-sm border border-slate-200 overflow-y-auto flex-shrink-0" style="max-height: calc(100vh - 150px);">
+                    <ul id="theory-nav" class="divide-y divide-slate-100">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+                
+                <!-- Theory Content -->
+                <div class="w-full md:w-2/3 bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8 overflow-y-auto" style="max-height: calc(100vh - 150px);">
+                    <div id="theory-content">
+                        <div class="text-center text-slate-400 mt-20">
+                            <span class="text-4xl block mb-4">&#11013;</span>
+                            Wähle links ein Thema aus, um die Inhalte anzuzeigen.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: PRACTICE -->
+        <section id="sec-practice" class="hidden max-w-4xl mx-auto w-full">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">Übungsaufgaben</h2>
+                <p class="text-slate-600">Hier findest du 50 Trainingsaufgaben zu allen Themen. Versuche, die Aufgaben zunächst selbst zu lösen. Klicke auf eine Frage, um den vollständigen Lösungsweg aufzuklappen.</p>
+            </div>
+            
+            <div class="bg-white p-2 rounded-xl shadow-sm border border-slate-200 mb-6 flex gap-2 overflow-x-auto">
+                <button onclick="filterPractice('all')" class="practice-filter active px-4 py-2 text-sm font-medium rounded-lg bg-indigo-100 text-indigo-800 whitespace-nowrap">Alle 50</button>
+                <button onclick="filterPractice('Vektoren')" class="practice-filter px-4 py-2 text-sm font-medium rounded-lg hover:bg-slate-100 text-slate-600 whitespace-nowrap">1: Vektoren</button>
+                <button onclick="filterPractice('Skalarprodukt')" class="practice-filter px-4 py-2 text-sm font-medium rounded-lg hover:bg-slate-100 text-slate-600 whitespace-nowrap">2/3: Skalarprodukt & Gerade</button>
+                <button onclick="filterPractice('Lagebeziehung')" class="practice-filter px-4 py-2 text-sm font-medium rounded-lg hover:bg-slate-100 text-slate-600 whitespace-nowrap">4: Gerade/Gerade</button>
+                <button onclick="filterPractice('Ebenen')" class="practice-filter px-4 py-2 text-sm font-medium rounded-lg hover:bg-slate-100 text-slate-600 whitespace-nowrap">5/6/7: Ebenen</button>
+                <button onclick="filterPractice('Schatten')" class="practice-filter px-4 py-2 text-sm font-medium rounded-lg hover:bg-slate-100 text-slate-600 whitespace-nowrap">8/9: Ebene/Gerade & Schatten</button>
+            </div>
+
+            <div id="practice-container" class="space-y-4 pb-10">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- SECTION: EXAMS -->
+        <section id="sec-exams" class="hidden max-w-4xl mx-auto w-full pb-20">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">Vermischte Übungen</h2>
+                <p class="text-slate-600">Trainiere mit komplexeren Aufgaben. Teil A ist hilfsmittelfrei (HMF), Teil B erfordert den TI-CAS. Es gibt Aufgaben mit und ohne Sachkontext.</p>
+            </div>
+
+            <div class="flex border-b border-slate-200 mb-6 overflow-x-auto scrollbar-hide">
+                <button onclick="switchExam(1)" id="btn-exam-1" class="px-6 py-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 whitespace-nowrap transition-colors">Übungsset 1</button>
+                <button onclick="switchExam(2)" id="btn-exam-2" class="px-6 py-3 font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-700 whitespace-nowrap transition-colors">Übungsset 2</button>
+                <button onclick="switchExam(3)" id="btn-exam-3" class="px-6 py-3 font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-700 whitespace-nowrap transition-colors">Übungsset 3</button>
+                <button onclick="switchExam(4)" id="btn-exam-4" class="px-6 py-3 font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-700 whitespace-nowrap transition-colors">Übungsset 4</button>
+                <button onclick="switchExam(5)" id="btn-exam-5" class="px-6 py-3 font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-700 whitespace-nowrap transition-colors">Übungsset 5</button>
+                <button onclick="switchExam(6)" id="btn-exam-6" class="px-6 py-3 font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-700 whitespace-nowrap transition-colors">Übungsset 6</button>
+                <button onclick="switchExam(7)" id="btn-exam-7" class="px-6 py-3 font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-700 whitespace-nowrap transition-colors">Übungsset 7</button>
+            </div>
+
+            <!-- Exam 1 -->
+            <div id="exam-content-1" class="space-y-8 animate-fade-in">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 font-bold text-slate-700 flex justify-between items-center">
+                        <span>Teil A: Hilfsmittelfrei (HMF)</span>
+                        <span class="text-xs bg-slate-200 px-2 py-1 rounded">~ 25 Min</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Aufgabe 1</h4>
+                            <p>Gegeben sind die Punkte $A(2|0|-1)$ und $B(4|2|3)$.<br>
+                            a) Berechnen Sie die Länge der Strecke $AB$.<br>
+                            b) Bestimmen Sie die Koordinaten des Punktes $D$, der die Strecke $AB$ über $B$ hinaus verdoppelt (so dass $|\vec{AB}| = |\vec{BD}|$).</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Aufgabe 2</h4>
+                            <p>Gegeben sind die Vektoren $\vec{a} = \begin{pmatrix} 2 \\ -1 \\ 4 \end{pmatrix}$ und $\vec{b} = \begin{pmatrix} t \\ 4 \\ 1 \end{pmatrix}$.<br>
+                            Bestimmen Sie den Wert für $t$ so, dass die Vektoren orthogonal zueinander sind.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-indigo-50 px-6 py-3 border-b border-indigo-100 font-bold text-indigo-800 flex justify-between items-center">
+                        <span>Teil B: Mit Hilfsmitteln (TI-CAS)</span>
+                        <span class="text-xs bg-indigo-200 text-indigo-900 px-2 py-1 rounded">~ 65 Min</span>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-bold text-slate-800 mb-2">Aufgabe 3</h4>
+                        <p class="mb-4">Ein schiefes Zelt wird durch vier Eckpunkte am Boden $A(0|0|0), B(4|0|0), C(4|4|0), D(0|4|0)$ und die Zeltspitze $S(2|3|4)$ beschrieben. (1 Längeneinheit = 1 Meter).</p>
+                        <ol class="list-[lower-alpha] pl-5 space-y-2 text-slate-700">
+                            <li>Stellen Sie die Parametergleichung der Ebene $E_{ABS}$ auf, welche die vordere Zeltwand beschreibt.</li>
+                            <li>Eine kleine Drohne fliegt entlang der Flugbahn $g: \vec{x} = \begin{pmatrix} 1 \\ -2 \\ 2 \end{pmatrix} + t \begin{pmatrix} 0{,}5 \\ 2{,}5 \\ 1 \end{pmatrix}$ ($t$ in Sekunden, $t \ge 0$). Wird die Drohne die Zeltwand $E_{ABS}$ treffen? Falls ja, berechnen Sie den Durchstoßpunkt und den Zeitpunkt $t$.</li>
+                            <li>Sonnenlicht fällt parallel mit dem Richtungsvektor $\vec{v} = \begin{pmatrix} 1 \\ 2 \\ -2 \end{pmatrix}$ ein. Bestimmen Sie den Schattenpunkt der Zeltspitze $S$ auf dem ebenen Boden ($x_3=0$-Ebene).</li>
+                            <li>Liegt der in c) berechnete Schattenpunkt innerhalb der Zelt-Grundfläche $ABCD$? Begründen Sie.</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <button onclick="toggleElement('exam-sol-1')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow transition">Lösungen für Übungsset 1 anzeigen</button>
+                </div>
+                
+                <div id="exam-sol-1" class="hidden bg-slate-800 text-slate-100 rounded-xl p-6 shadow-inner mt-4">
+                    <h3 class="text-xl font-bold mb-4 text-indigo-300 border-b border-slate-600 pb-2">Lösung Übungsset 1</h3>
+                    <h4 class="font-bold text-lg mt-4 mb-2 text-white">Teil A</h4>
+                    <p class="mb-2"><strong>1a)</strong> Vektor $\vec{AB} = \begin{pmatrix} 2 \\ 2 \\ 4 \end{pmatrix}$. <br>
+                    Länge: $|\vec{AB}| = \sqrt{2^2 + 2^2 + 4^2} = \sqrt{4+4+16} = \sqrt{24} \approx 4{,}9$.</p>
+                    <p class="mb-4"><strong>1b)</strong> $\vec{OD} = \vec{OB} + \vec{AB} = \begin{pmatrix} 4\\2\\3 \end{pmatrix} + \begin{pmatrix} 2\\2\\4 \end{pmatrix} = \begin{pmatrix} 6\\4\\7 \end{pmatrix}$. $D(6|4|7)$.</p>
+                    <p class="mb-2"><strong>2)</strong> Orthogonalität bedeutet, das Skalarprodukt ist null:<br>
+                    $\vec{a} \cdot \vec{b} = 2\cdot t + (-1)\cdot 4 + 4\cdot 1 = 0$<br>
+                    $2t - 4 + 4 = 0 \implies 2t = 0 \implies t = 0$.</p>
+                    <h4 class="font-bold text-lg mt-6 mb-2 text-white">Teil B</h4>
+                    <p class="mb-2"><strong>3a)</strong> $E_{ABS}: \vec{x} = \vec{OA} + r\vec{AB} + s\vec{AS} = \begin{pmatrix} 0\\0\\0 \end{pmatrix} + r \begin{pmatrix} 4\\0\\0 \end{pmatrix} + s \begin{pmatrix} 2\\3\\4 \end{pmatrix}$.</p>
+                    <p class="mb-2"><strong>3b)</strong> Gleichsetzen: $g = E_{ABS}$.<br>
+                    LGS im CAS: $1 + 0{,}5t = 4r + 2s$ | $-2 + 2{,}5t = 3s$ | $2 + t = 4s$<br>
+                    CAS liefert: $t = 2, s = 1, r = 0$.<br>
+                    Da $t=2 \ge 0$, trifft die Drohne das Zelt nach 2 Sekunden.<br>
+                    Durchstoßpunkt: $S_{chnitt}(2|3|4)$.</p>
+                    <p class="mb-2"><strong>3c)</strong> Gerade für Lichtstrahl durch $S$: $h: \vec{x} = \begin{pmatrix} 2\\3\\4 \end{pmatrix} + k \begin{pmatrix} 1\\2\\-2 \end{pmatrix}$.<br>
+                    Boden: $x_3 = 0 \implies 4 - 2k = 0 \implies k = 2$. Schattenpunkt $S_{chatten}(4|7|0)$.</p>
+                    <p><strong>3d)</strong> Grundfläche $ABCD$ geht bis $x_1=4, x_2=4$. Schatten hat $x_2=7 > 4$. Liegt außerhalb.</p>
+                </div>
+            </div>
+
+            <!-- Exam 2 -->
+            <div id="exam-content-2" class="hidden space-y-8 animate-fade-in">
+                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 font-bold text-slate-700 flex justify-between items-center">
+                        <span>Teil A: Hilfsmittelfrei (HMF)</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Aufgabe 1</h4>
+                            <p>Prüfen Sie, ob das Dreieck $P(1|1|1), Q(3|1|1)$ und $R(1|4|1)$ ein rechtwinkliges Dreieck ist. Falls ja, an welcher Ecke befindet sich der rechte Winkel?</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Aufgabe 2</h4>
+                            <p>Gegeben sind die Punkte $A(2|1|0)$ und $B(6|-3|4)$.<br>
+                            a) Bestimmen Sie die Koordinaten des Mittelpunktes $M$ der Strecke $AB$.<br>
+                            b) Geben Sie eine Parametergleichung der Geraden $g$ an, die durch die Punkte $A$ und $B$ verläuft.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-indigo-50 px-6 py-3 border-b border-indigo-100 font-bold text-indigo-800 flex justify-between items-center">
+                        <span>Teil B: Mit Hilfsmitteln (TI-CAS)</span>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-bold text-slate-800 mb-2">Aufgabe 3</h4>
+                        <p class="mb-4">Zwei Flugzeuge befinden sich im Luftraum über einer flachen Landschaft ($x_3=0$ beschreibt den Boden in Kilometern).<br>
+                        $F_1$ fliegt auf Bahn $g_1: \vec{x} = \begin{pmatrix} -2 \\ 4 \\ 10 \end{pmatrix} + r \begin{pmatrix} 4 \\ 2 \\ 0 \end{pmatrix}$.<br>
+                        $F_2$ fliegt auf Bahn $g_2: \vec{x} = \begin{pmatrix} 2 \\ 10 \\ 12 \end{pmatrix} + s \begin{pmatrix} 0 \\ 4 \\ -2 \end{pmatrix}$.</p>
+                        <ol class="list-[lower-alpha] pl-5 space-y-2 text-slate-700">
+                            <li>Zeigen Sie, dass die beiden Flugbahnen windschief zueinander verlaufen.</li>
+                            <li>Der Punkt auf $g_1$ für $r=0{,}5$ ist $P_{1}(0|5|10)$. Zeigen Sie, dass der Ortsvektor $\vec{OP_1}$ orthogonal zur Flugrichtung von $F_1$ steht!</li>
+                            <li>Das Flugzeug $F_2$ wirft bei Sonneneinstrahlung $\vec{v} = \begin{pmatrix} -1 \\ -1 \\ -3 \end{pmatrix}$ einen Schatten auf den Boden. Flugzeug $F_2$ befindet sich gerade im Punkt $(2|10|12)$. Berechnen Sie die Koordinaten des Schattens.</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <button onclick="toggleElement('exam-sol-2')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow transition">Lösungen für Übungsset 2 anzeigen</button>
+                </div>
+                
+                <div id="exam-sol-2" class="hidden bg-slate-800 text-slate-100 rounded-xl p-6 shadow-inner mt-4">
+                    <h3 class="text-xl font-bold mb-4 text-indigo-300 border-b border-slate-600 pb-2">Lösung Übungsset 2</h3>
+                    <h4 class="font-bold text-lg mt-4 mb-2 text-white">Teil A</h4>
+                    <p class="mb-2"><strong>1)</strong> Vektoren: $\vec{PQ} = \begin{pmatrix} 2\\0\\0 \end{pmatrix}$, $\vec{PR} = \begin{pmatrix} 0\\3\\0 \end{pmatrix}$.<br>
+                    Skalarprodukt $\vec{PQ} \cdot \vec{PR} = 0$. Rechter Winkel bei $P$.</p>
+                    <p class="mb-2"><strong>2a)</strong> $\vec{OM} = \frac{1}{2}(\vec{OA} + \vec{OB}) = \frac{1}{2} \left[ \begin{pmatrix} 2 \\ 1 \\ 0 \end{pmatrix} + \begin{pmatrix} 6 \\ -3 \\ 4 \end{pmatrix} \right] = \frac{1}{2} \begin{pmatrix} 8 \\ -2 \\ 4 \end{pmatrix} = \begin{pmatrix} 4 \\ -1 \\ 2 \end{pmatrix}$. $M(4|-1|2)$.</p>
+                    <p class="mb-2"><strong>2b)</strong> Richtungsvektor $\vec{AB} = \begin{pmatrix} 4 \\ -4 \\ 4 \end{pmatrix}$. Gerade $g: \vec{x} = \begin{pmatrix} 2 \\ 1 \\ 0 \end{pmatrix} + t \begin{pmatrix} 4 \\ -4 \\ 4 \end{pmatrix}$.</p>
+                    <h4 class="font-bold text-lg mt-6 mb-2 text-white">Teil B</h4>
+                    <p class="mb-2"><strong>3a)</strong> Richtungsvektoren nicht kollinear. Gleichsetzen $g_1 = g_2$:<br>
+                    Aus I: $4r = 4 \implies r=1$. Aus III: $10=12-2s \implies s=1$. <br>
+                    Einsetzen in II: $4+2(1) = 10+4(1) \implies 6=14$ (Widerspruch!). Windschief.</p>
+                    <p class="mb-2"><strong>3b)</strong> $\vec{OP_1} = \begin{pmatrix} 0\\5\\10 \end{pmatrix}$, $\vec{u}_{g1} = \begin{pmatrix} 4\\2\\0 \end{pmatrix}$.<br>
+                    Skalarprodukt: $0\cdot 4 + 5\cdot 2 + 10\cdot 0 = 10 \neq 0$. <br>
+                    <em>Achtung: Behauptung in der Aufgabenstellung war falsch, der Strahl steht nicht orthogonal!</em></p>
+                    <p class="mb-2"><strong>3c)</strong> $Licht: \vec{x} = \begin{pmatrix} 2\\10\\12 \end{pmatrix} + k \begin{pmatrix} -1\\-1\\-3 \end{pmatrix}$.<br>
+                    $x_3=0 \implies 12-3k=0 \implies k=4$. Schattenpunkt $(-2|6|0)$.</p>
+                </div>
+            </div>
+
+            <!-- Exam 3 -->
+            <div id="exam-content-3" class="hidden space-y-8 animate-fade-in">
+                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 font-bold text-slate-700 flex justify-between items-center">
+                        <span>Teil A: Hilfsmittelfrei (HMF) - Ohne Sachkontext</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Aufgabe 1 (Ebenen & Geraden)</h4>
+                            <p>Gegeben sind die Punkte $A(1|0|2), B(3|1|2)$ und $C(1|2|0)$.<br>
+                            a) Stellen Sie eine Parametergleichung der Ebene $E$ auf, die durch diese drei Punkte verläuft.<br>
+                            b) Zeigen Sie mithilfe des Skalarprodukts, dass das Dreieck $ABC$ am Punkt $A$ keinen rechten Winkel besitzt.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-indigo-50 px-6 py-3 border-b border-indigo-100 font-bold text-indigo-800 flex justify-between items-center">
+                        <span>Teil B: Mit Hilfsmitteln (TI-CAS) - Mit Sachkontext</span>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-bold text-slate-800 mb-2">Aufgabe 2 (U-Boot Ortung)</h4>
+                        <p class="mb-4">Die Wasseroberfläche des Meeres wird durch die $x_1x_2$-Ebene ($x_3=0$) modelliert (1 LE = 100m). Ein U-Boot taucht auf entlang der Geraden $u: \vec{x} = \begin{pmatrix} -2 \\ 4 \\ -8 \end{pmatrix} + r \begin{pmatrix} 2 \\ 1 \\ 2 \end{pmatrix}$. Ein Schiff kreuzt auf der Oberfläche entlang der Geraden $s: \vec{x} = \begin{pmatrix} -10 \\ 6 \\ 0 \end{pmatrix} + k \begin{pmatrix} 4 \\ -2 \\ 0 \end{pmatrix}$.</p>
+                        <ol class="list-[lower-alpha] pl-5 space-y-2 text-slate-700">
+                            <li>An welchem Punkt $P$ durchbricht das U-Boot die Wasseroberfläche?</li>
+                            <li>Können das U-Boot und das Schiff kollidieren, wenn sie gleichzeitig ihre Bewegung am jeweiligen Stützpunkt starten (r und k in Minuten, $r,k \ge 0$)?</li>
+                            <li>Berechnen Sie die Entfernung der beiden Startpunkte.</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <button onclick="toggleElement('exam-sol-3')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow transition">Lösungen für Übungsset 3 anzeigen</button>
+                </div>
+                
+                <div id="exam-sol-3" class="hidden bg-slate-800 text-slate-100 rounded-xl p-6 shadow-inner mt-4">
+                    <h3 class="text-xl font-bold mb-4 text-indigo-300 border-b border-slate-600 pb-2">Lösung Übungsset 3</h3>
+                    <h4 class="font-bold text-lg mt-4 mb-2 text-white">Teil A</h4>
+                    <p class="mb-2"><strong>1a)</strong> Spannvektoren: $\vec{AB} = \begin{pmatrix} 2\\1\\0 \end{pmatrix}$, $\vec{AC} = \begin{pmatrix} 0\\2\\-2 \end{pmatrix}$.<br>
+                    $E: \vec{x} = \begin{pmatrix} 1\\0\\2 \end{pmatrix} + r \begin{pmatrix} 2\\1\\0 \end{pmatrix} + s \begin{pmatrix} 0\\2\\-2 \end{pmatrix}$.</p>
+                    <p class="mb-2"><strong>1b)</strong> Wir berechnen das Skalarprodukt der aufspannenden Vektoren von Ecke A aus:<br>
+                    $\vec{AB} \cdot \vec{AC} = 2\cdot 0 + 1\cdot 2 + 0\cdot (-2) = 2$.<br>
+                    Da das Skalarprodukt $2 \neq 0$ ist, sind die Vektoren nicht orthogonal. Es gibt keinen rechten Winkel bei $A$.</p>
+                    <h4 class="font-bold text-lg mt-6 mb-2 text-white">Teil B</h4>
+                    <p class="mb-2"><strong>2a)</strong> Wasseroberfläche $x_3=0$. Einsetzen in $u$:<br>
+                    $-8 + 2r = 0 \implies 2r = 8 \implies r=4$. Auftauchpunkt: $P(6 | 8 | 0)$.</p>
+                    <p class="mb-2"><strong>2b)</strong> Kollision bedeutet $r=k$. Wir wissen das U-Boot ist bei $r=4$ an der Oberfläche $P(6|8|0)$.<br>
+                    Wo ist das Schiff bei $k=4$? $S_4 = \begin{pmatrix} -10 \\ 6 \\ 0 \end{pmatrix} + 4 \begin{pmatrix} 4 \\ -2 \\ 0 \end{pmatrix} = \begin{pmatrix} 6 \\ -2 \\ 0 \end{pmatrix}$.<br>
+                    Die Punkte sind nicht gleich ($(6|8|0) \neq (6|-2|0)$). Keine Kollision.</p>
+                    <p class="mb-2"><strong>2c)</strong> Entfernung der Startpunkte (Stützvektoren):<br>
+                    $\vec{US} = \begin{pmatrix} -8 \\ 2 \\ 8 \end{pmatrix}$. Länge $|\vec{US}| = \sqrt{132} \approx 11{,}49$ LE. Das sind ca. 1149 Meter Abstand.</p>
+                </div>
+            </div>
+
+            <!-- Exam 4 -->
+            <div id="exam-content-4" class="hidden space-y-8 animate-fade-in">
+                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 font-bold text-slate-700 flex justify-between items-center">
+                        <span>Teil A: Hilfsmittelfrei (HMF)</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Aufgabe 1 (Dreieck)</h4>
+                            <p>Gegeben sind die Punkte $A(2|1|0), B(4|-1|2)$ und $C(0|3|2)$.<br>
+                            Zeigen Sie durch Berechnung der Seitenlängen, dass das Dreieck $ABC$ gleichschenklig ist.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-indigo-50 px-6 py-3 border-b border-indigo-100 font-bold text-indigo-800 flex justify-between items-center">
+                        <span>Teil B: Mit Hilfsmitteln (TI-CAS) - Spiegel und Licht</span>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-bold text-slate-800 mb-2">Aufgabe 2 (Laserstrahl)</h4>
+                        <p class="mb-4">Ein Spiegel wird durch die Ebene $E: \vec{x} = \begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix} + u \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix} + v \begin{pmatrix} 0 \\ 1 \\ 2 \end{pmatrix}$ modelliert. Ein Laserpointer befindet sich im Punkt $L(2 | 5 | 8)$ und strahlt in Richtung des Vektors $\vec{w} = \begin{pmatrix} 0 \\ -1 \\ -1 \end{pmatrix}$.</p>
+                        <ol class="list-[lower-alpha] pl-5 space-y-2 text-slate-700">
+                            <li>Stellen Sie die Geradengleichung für den Laserstrahl auf.</li>
+                            <li>In welchem Punkt $S$ trifft der Laserstrahl auf den Spiegel?</li>
+                            <li>(Zusatzüberlegung): Zeigen Sie, dass der Richtungsvektor des Lasers nicht parallel zur Spiegelebene verläuft, ohne den Schnittpunkt zu berechnen.</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <button onclick="toggleElement('exam-sol-4')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow transition">Lösungen für Übungsset 4 anzeigen</button>
+                </div>
+                
+                <div id="exam-sol-4" class="hidden bg-slate-800 text-slate-100 rounded-xl p-6 shadow-inner mt-4">
+                    <h3 class="text-xl font-bold mb-4 text-indigo-300 border-b border-slate-600 pb-2">Lösung Übungsset 4</h3>
+                    <h4 class="font-bold text-lg mt-4 mb-2 text-white">Teil A</h4>
+                    <p class="mb-2"><strong>1)</strong> Wir berechnen die Vektoren der Seiten und deren Längen:<br>
+                    $\vec{AB} = \begin{pmatrix} 2 \\ -2 \\ 2 \end{pmatrix} \implies |\vec{AB}| = \sqrt{2^2 + (-2)^2 + 2^2} = \sqrt{4+4+4} = \sqrt{12}$.<br>
+                    $\vec{AC} = \begin{pmatrix} -2 \\ 2 \\ 2 \end{pmatrix} \implies |\vec{AC}| = \sqrt{(-2)^2 + 2^2 + 2^2} = \sqrt{4+4+4} = \sqrt{12}$.<br>
+                    $\vec{BC} = \begin{pmatrix} -4 \\ 4 \\ 0 \end{pmatrix} \implies |\vec{BC}| = \sqrt{(-4)^2 + 4^2 + 0} = \sqrt{16+16} = \sqrt{32}$.<br>
+                    Da die Seitenlängen $|\vec{AB}|$ und $|\vec{AC}|$ identisch sind ($\sqrt{12}$), ist das Dreieck gleichschenklig.</p>
+                    <h4 class="font-bold text-lg mt-6 mb-2 text-white">Teil B</h4>
+                    <p class="mb-2"><strong>2a)</strong> $g: \vec{x} = \begin{pmatrix} 2 \\ 5 \\ 8 \end{pmatrix} + t \begin{pmatrix} 0 \\ -1 \\ -1 \end{pmatrix}$.</p>
+                    <p class="mb-2"><strong>2b)</strong> Gleichsetzen $g = E$:<br>
+                    I. $2 + 0 = u \implies u = 2$<br>
+                    II. $5 - t = v$<br>
+                    III. $8 - t = 2v$<br>
+                    Aus II in III: $8 - t = 2(5 - t) \implies 8 - t = 10 - 2t \implies t = 2$<br>
+                    Einsetzen von $t=2$ in $g$: $S( 2 | 5-2 | 8-2 ) = S(2 | 3 | 6)$.</p>
+                    <p class="mb-2"><strong>2c)</strong> Der Richtungsvektor $\vec{w}$ müsste eine Linearkombination der Spannvektoren sein: $r\begin{pmatrix}1\\0\\0\end{pmatrix} + s\begin{pmatrix}0\\1\\2\end{pmatrix} = \begin{pmatrix}0\\-1\\-1\end{pmatrix}$.<br>
+                    Daraus folgt $r=0$, $s=-1$, und für Zeile 3: $s(-2) = -1 \implies -2 \neq -1$. Keine Lösung, also nicht parallel zur Ebene.</p>
+                </div>
+            </div>
+
+            <!-- Exam 5 -->
+            <div id="exam-content-5" class="hidden space-y-8 animate-fade-in">
+                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 font-bold text-slate-700 flex justify-between items-center">
+                        <span>Teil A: Hilfsmittelfrei (HMF)</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Aufgabe 1 (Viereck)</h4>
+                            <p>Gegeben sind die Punkte $A(1|1|1), B(4|2|1), C(5|5|1)$ und $D(2|4|1)$.<br>
+                            Zeigen Sie mittels Vektorrechnung, dass das Viereck $ABCD$ ein Parallelogramm ist.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-indigo-50 px-6 py-3 border-b border-indigo-100 font-bold text-indigo-800 flex justify-between items-center">
+                        <span>Teil B: Mit Hilfsmitteln (TI-CAS) - Sonnensegel</span>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-bold text-slate-800 mb-2">Aufgabe 2</h4>
+                        <p class="mb-4">Ein dreieckiges Sonnensegel ist an drei Masten befestigt. Die Befestigungspunkte sind $P_1(0|0|3)$, $P_2(5|0|4)$ und $P_3(0|4|2)$. Das Sonnenlicht fällt in Richtung des Vektors $\vec{v} = \begin{pmatrix} 1 \\ 1 \\ -2 \end{pmatrix}$ ein.</p>
+                        <ol class="list-[lower-alpha] pl-5 space-y-2 text-slate-700">
+                            <li>Stellen Sie eine Parametergleichung der Ebene $E$ auf, in der das Sonnensegel liegt.</li>
+                            <li>Ein senkrechter Mast ragt im Punkt $M(2|2|0)$ aus dem flachen Boden ($x_3=0$) aufwärts. Der Mast ist 4 Meter hoch (Spitze bei $S_M(2|2|4)$). Prüfen Sie, ob der Mast das Sonnensegel berührt (schneidet).</li>
+                            <li>Wo befindet sich der Schattenpunkt der Mastspitze $S_M$ auf dem Boden?</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <button onclick="toggleElement('exam-sol-5')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow transition">Lösungen für Übungsset 5 anzeigen</button>
+                </div>
+                
+                <div id="exam-sol-5" class="hidden bg-slate-800 text-slate-100 rounded-xl p-6 shadow-inner mt-4">
+                    <h3 class="text-xl font-bold mb-4 text-indigo-300 border-b border-slate-600 pb-2">Lösung Übungsset 5</h3>
+                    <h4 class="font-bold text-lg mt-4 mb-2 text-white">Teil A</h4>
+                    <p class="mb-2"><strong>1)</strong> Ein Parallelogramm liegt vor, wenn $\vec{AB} = \vec{DC}$ oder $\vec{AD} = \vec{BC}$ gilt.<br>
+                    $\vec{AB} = \begin{pmatrix} 4-1 \\ 2-1 \\ 1-1 \end{pmatrix} = \begin{pmatrix} 3 \\ 1 \\ 0 \end{pmatrix}$.<br>
+                    $\vec{DC} = \begin{pmatrix} 5-2 \\ 5-4 \\ 1-1 \end{pmatrix} = \begin{pmatrix} 3 \\ 1 \\ 0 \end{pmatrix}$.<br>
+                    Da $\vec{AB} = \vec{DC}$, sind die gegenüberliegenden Seiten parallel und gleich lang. Es ist ein Parallelogramm.</p>
+                    <h4 class="font-bold text-lg mt-6 mb-2 text-white">Teil B</h4>
+                    <p class="mb-2"><strong>2a)</strong> Spannvektoren: $\vec{P_1P_2} = \begin{pmatrix} 5\\0\\1 \end{pmatrix}$, $\vec{P_1P_3} = \begin{pmatrix} 0\\4\\-1 \end{pmatrix}$.<br>
+                    $E: \vec{x} = \begin{pmatrix} 0\\0\\3 \end{pmatrix} + r \begin{pmatrix} 5\\0\\1 \end{pmatrix} + s \begin{pmatrix} 0\\4\\-1 \end{pmatrix}$.</p>
+                    <p class="mb-2"><strong>2b)</strong> Gleichung des Mastes (Gerade): $g: \vec{x} = \begin{pmatrix} 2\\2\\0 \end{pmatrix} + t \begin{pmatrix} 0\\0\\1 \end{pmatrix}$ für $0 \le t \le 4$.<br>
+                    Schnitt $g = E$ (per solve im CAS): $r=0{,}4$, $s=0{,}5$, $t=3 - 0{,}4(1) - 0{,}5(-1) = 3 - 0{,}4 + 0{,}5 = 2{,}9$.<br>
+                    Da $2{,}9 \le 4$, berührt der Mast die Ebene des Segels im Punkt $(2|2|2{,}9)$. (Er "durchstößt" sie).</p>
+                    <p class="mb-2"><strong>2c)</strong> Lichtstrahl durch $S_M(2|2|4)$: $l: \vec{x} = \begin{pmatrix} 2\\2\\4 \end{pmatrix} + k \begin{pmatrix} 1\\1\\-2 \end{pmatrix}$.<br>
+                    Boden $x_3=0 \implies 4 - 2k = 0 \implies k=2$.<br>
+                    Schattenpunkt: $( 2+2(1) | 2+2(1) | 0 ) = (4|4|0)$.</p>
+                </div>
+            </div>
+
+            <!-- Exam 6 -->
+            <div id="exam-content-6" class="hidden space-y-8 animate-fade-in">
+                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 font-bold text-slate-700 flex justify-between items-center">
+                        <span>Teil A: Hilfsmittelfrei (HMF) - Geometrie am Würfel</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Aufgabe 1 (Würfel)</h4>
+                            <p>Gegeben ist ein Würfel. Die untere Fläche liegt in der $x_1x_2$-Ebene mit den Eckpunkten $A(0|0|0), B(4|0|0), C(4|4|0), D(0|4|0)$. Die obere Fläche hat die entsprechenden Eckpunkte $E, F, G, H$, wobei $E$ senkrecht über $A$ liegt.<br>
+                            a) Geben Sie die Koordinaten der Punkte $E, F, G$ und $H$ an.<br>
+                            b) Zeigen Sie, dass die Raumdiagonale $AG$ und die Flächendiagonale $AC$ nicht orthogonal zueinander sind.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-indigo-50 px-6 py-3 border-b border-indigo-100 font-bold text-indigo-800 flex justify-between items-center">
+                        <span>Teil B: Mit Hilfsmitteln (TI-CAS) - Ebenen im Würfel</span>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-bold text-slate-800 mb-2">Aufgabe 2</h4>
+                        <p class="mb-4">Wir betrachten weiterhin den Würfel aus Aufgabe 1.</p>
+                        <ol class="list-[lower-alpha] pl-5 space-y-2 text-slate-700">
+                            <li>Stellen Sie die Parametergleichung der Ebene $E_{BDE}$ auf, die durch die Punkte $B, D$ und $E$ verläuft.</li>
+                            <li>Prüfen Sie rechnerisch, ob die Gerade $g$, die durch die Punkte $A$ und $G$ verläuft, die Ebene $E_{BDE}$ schneidet. Falls ja, geben Sie den Schnittpunkt an.</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <button onclick="toggleElement('exam-sol-6')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow transition">Lösungen für Übungsset 6 anzeigen</button>
+                </div>
+                
+                <div id="exam-sol-6" class="hidden bg-slate-800 text-slate-100 rounded-xl p-6 shadow-inner mt-4">
+                    <h3 class="text-xl font-bold mb-4 text-indigo-300 border-b border-slate-600 pb-2">Lösung Übungsset 6</h3>
+                    <h4 class="font-bold text-lg mt-4 mb-2 text-white">Teil A</h4>
+                    <p class="mb-2"><strong>1a)</strong> Da $A, B, C, D$ einen Würfel mit Kantenlänge 4 bilden, liegt die obere Fläche auf Höhe $x_3 = 4$.<br>
+                    $E(0|0|4), F(4|0|4), G(4|4|4), H(0|4|4)$.</p>
+                    <p class="mb-2"><strong>1b)</strong> Vektoren: $\vec{AG} = \begin{pmatrix} 4\\4\\4 \end{pmatrix}$, $\vec{AC} = \begin{pmatrix} 4\\4\\0 \end{pmatrix}$.<br>
+                    Skalarprodukt: $\vec{AG} \cdot \vec{AC} = 4\cdot 4 + 4\cdot 4 + 4\cdot 0 = 16 + 16 = 32$.<br>
+                    Da $32 \neq 0$, sind sie nicht orthogonal.</p>
+                    <h4 class="font-bold text-lg mt-6 mb-2 text-white">Teil B</h4>
+                    <p class="mb-2"><strong>2a)</strong> Stützvektor z.B. $\vec{OB}$. Spannvektoren: $\vec{BD} = \begin{pmatrix} -4\\4\\0 \end{pmatrix}$, $\vec{BE} = \begin{pmatrix} -4\\0\\4 \end{pmatrix}$.<br>
+                    $E_{BDE}: \vec{x} = \begin{pmatrix} 4\\0\\0 \end{pmatrix} + r \begin{pmatrix} -4\\4\\0 \end{pmatrix} + s \begin{pmatrix} -4\\0\\4 \end{pmatrix}$.</p>
+                    <p class="mb-2"><strong>2b)</strong> Gerade $g: \vec{x} = \begin{pmatrix} 0\\0\\0 \end{pmatrix} + t \begin{pmatrix} 4\\4\\4 \end{pmatrix}$.<br>
+                    Gleichsetzen $g = E_{BDE}$: LGS im CAS lösen ($4t = 4 - 4r - 4s$ | $4t = 4r$ | $4t = 4s$).<br>
+                    Lösung liefert $t = \frac{1}{3}, r = \frac{1}{3}, s = \frac{1}{3}$.<br>
+                    Da es eine eindeutige Lösung gibt, schneiden sie sich. Schnittpunkt $S( \frac{4}{3} | \frac{4}{3} | \frac{4}{3} )$.</p>
+                </div>
+            </div>
+
+            <!-- Exam 7 -->
+            <div id="exam-content-7" class="hidden space-y-8 animate-fade-in">
+                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 font-bold text-slate-700 flex justify-between items-center">
+                        <span>Teil A: Hilfsmittelfrei (HMF) - Geometrie an der Pyramide</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-2">Aufgabe 1 (Pyramide)</h4>
+                            <p>Eine gerade quadratische Pyramide hat die Grundfläche $ABCD$ mit den Eckpunkten $A(0|0|0), B(4|0|0), C(4|4|0), D(0|4|0)$ und die Spitze $S(2|2|6)$.<br>
+                            a) Berechnen Sie die Länge der Seitenkante $AS$.<br>
+                            b) Zeigen Sie, dass die Vektoren $\vec{AS}$ und $\vec{BS}$ nicht orthogonal zueinander sind.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-indigo-50 px-6 py-3 border-b border-indigo-100 font-bold text-indigo-800 flex justify-between items-center">
+                        <span>Teil B: Mit Hilfsmitteln (TI-CAS) - Schatten an der Pyramide</span>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="font-bold text-slate-800 mb-2">Aufgabe 2</h4>
+                        <p class="mb-4">Wir betrachten die Pyramide aus Aufgabe 1. Sonnenlicht fällt parallel in Richtung des Vektors $\vec{v} = \begin{pmatrix} 1 \\ 2 \\ -3 \end{pmatrix}$ ein.</p>
+                        <ol class="list-[lower-alpha] pl-5 space-y-2 text-slate-700">
+                            <li>Berechnen Sie den Schattenpunkt $S_{sch}$ der Pyramidenspitze $S$ auf dem ebenen Boden ($x_1x_2$-Ebene).</li>
+                            <li>Prüfen Sie, ob der Schattenpunkt innerhalb der quadratischen Grundfläche $ABCD$ der Pyramide liegt.</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <button onclick="toggleElement('exam-sol-7')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow transition">Lösungen für Übungsset 7 anzeigen</button>
+                </div>
+                
+                <div id="exam-sol-7" class="hidden bg-slate-800 text-slate-100 rounded-xl p-6 shadow-inner mt-4">
+                    <h3 class="text-xl font-bold mb-4 text-indigo-300 border-b border-slate-600 pb-2">Lösung Übungsset 7</h3>
+                    <h4 class="font-bold text-lg mt-4 mb-2 text-white">Teil A</h4>
+                    <p class="mb-2"><strong>1a)</strong> Vektor $\vec{AS} = \begin{pmatrix} 2-0\\2-0\\6-0 \end{pmatrix} = \begin{pmatrix} 2\\2\\6 \end{pmatrix}$.<br>
+                    Länge: $|\vec{AS}| = \sqrt{2^2 + 2^2 + 6^2} = \sqrt{4 + 4 + 36} = \sqrt{44} \approx 6{,}63$.</p>
+                    <p class="mb-2"><strong>1b)</strong> Vektor $\vec{BS} = \begin{pmatrix} 2-4\\2-0\\6-0 \end{pmatrix} = \begin{pmatrix} -2\\2\\6 \end{pmatrix}$.<br>
+                    Skalarprodukt: $\vec{AS} \cdot \vec{BS} = 2(-2) + 2(2) + 6(6) = -4 + 4 + 36 = 36$.<br>
+                    Da $36 \neq 0$, sind die Seitenkanten nicht orthogonal.</p>
+                    <h4 class="font-bold text-lg mt-6 mb-2 text-white">Teil B</h4>
+                    <p class="mb-2"><strong>2a)</strong> Lichtgerade durch $S$: $g: \vec{x} = \begin{pmatrix} 2\\2\\6 \end{pmatrix} + t \begin{pmatrix} 1\\2\\-3 \end{pmatrix}$.<br>
+                    Schnitt mit Boden ($x_3=0$): $6 - 3t = 0 \implies 3t = 6 \implies t = 2$.<br>
+                    Schattenpunkt: $S_{sch}( 2+2(1) | 2+2(2) | 0 ) = S_{sch}(4 | 6 | 0)$.</p>
+                    <p class="mb-2"><strong>2b)</strong> Die Grundfläche $ABCD$ erstreckt sich von $x_1=0$ bis $x_1=4$ und $x_2=0$ bis $x_2=4$.<br>
+                    Der Schattenpunkt hat die $x_2$-Koordinate 6. Da $6 > 4$, liegt der Schattenpunkt deutlich außerhalb der Grundfläche.</p>
+                </div>
+            </div>
+
+        </section>
+        
+    </main>
+
+    <!-- HIDDEN TEMPLATES FOR CONTENT GENERATION -->
+    <div id="data-store" class="hidden">
+        
+        <!-- Theory Data -->
+        <template data-topic="1" data-title="1. Vektoren & Wiederholung">
+            <h3 class="text-xl font-bold mb-4">Wiederholung analytische Geometrie</h3>
+            <p class="mb-2">Ein Vektor $\vec{v}$ beschreibt eine Verschiebung im Raum.</p>
+            <ul class="list-disc pl-5 mb-4 space-y-2">
+                <li><strong>Vektor zwischen zwei Punkten</strong> $A$ und $B$: $\vec{AB} = \vec{B} - \vec{A}$ (Spitze minus Schaft).</li>
+                <li><strong>Länge eines Vektors:</strong> $|\vec{v}| = \sqrt{v_1^2 + v_2^2 + v_3^2}$.</li>
+                <li><strong>Mittelpunkt einer Strecke</strong> $AB$: $\vec{OM} = \frac{1}{2}(\vec{A} + \vec{B})$.</li>
+            </ul>
+            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded">
+                <p class="font-bold mb-2">Beispiel:</p>
+                <p>Gegeben sind $A(1|2|3)$ und $B(4|-2|3)$.<br>
+                Vektor $\vec{AB} = \begin{pmatrix} 4-1 \\ -2-2 \\ 3-3 \end{pmatrix} = \begin{pmatrix} 3 \\ -4 \\ 0 \end{pmatrix}$.<br>
+                Länge: $|\vec{AB}| = \sqrt{3^2 + (-4)^2 + 0^2} = \sqrt{9+16} = \sqrt{25} = 5$.</p>
+            </div>
+        </template>
+
+        <template data-topic="2" data-title="2. Skalarprodukt & Orthogonalität">
+            <h3 class="text-xl font-bold mb-4">Skalarprodukt und Orthogonalität</h3>
+            <p class="mb-4">Das Skalarprodukt zweier Vektoren $\vec{a}$ und $\vec{b}$ berechnet sich durch:<br>
+            $\vec{a} \cdot \vec{b} = a_1 \cdot b_1 + a_2 \cdot b_2 + a_3 \cdot b_3$.</p>
+            <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-4">
+                <strong>Wichtigste Eigenschaft:</strong> Zwei Vektoren stehen genau dann senkrecht (orthogonal) aufeinander, wenn ihr Skalarprodukt Null ist: $\vec{a} \cdot \vec{b} = 0$.
+            </div>
+            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded">
+                <p class="font-bold mb-2">Beispiel:</p>
+                <p>$\vec{a} = \begin{pmatrix} 2 \\ 1 \\ -3 \end{pmatrix}$, $\vec{b} = \begin{pmatrix} 4 \\ 1 \\ 3 \end{pmatrix}$.<br>
+                $\vec{a} \cdot \vec{b} = 2\cdot 4 + 1\cdot 1 + (-3)\cdot 3 = 8 + 1 - 9 = 0$. <br>
+                Die Vektoren sind orthogonal.</p>
+            </div>
+        </template>
+
+        <template data-topic="3" data-title="3. Punktprobe Gerade">
+            <h3 class="text-xl font-bold mb-4">Punktprobe Gerade</h3>
+            <p class="mb-2">Eine Gerade hat die Gleichung $g: \vec{x} = \vec{p} + t \cdot \vec{u}$ (Stützvektor + Parameter $\cdot$ Richtungsvektor).</p>
+            <p class="mb-4">Um zu prüfen, ob ein Punkt $P$ auf $g$ liegt, setzt man den Ortsvektor $\vec{P}$ für $\vec{x}$ ein. Man erhält ein LGS mit 3 Zeilen und einer Variablen ($t$).</p>
+            <ul class="list-disc pl-5 mb-4 space-y-2">
+                <li>Liefert jede Zeile <strong>dasselbe</strong> $t$, liegt der Punkt auf der Geraden.</li>
+                <li>Ergibt sich ein <strong>Widerspruch</strong> (z.B. $t=2$ und $t=5$), liegt der Punkt nicht auf der Geraden.</li>
+            </ul>
+        </template>
+
+        <template data-topic="4" data-title="4. Lagebeziehung Gerade/Gerade">
+            <h3 class="text-xl font-bold mb-4">Lagebeziehung Gerade/Gerade</h3>
+            <p class="mb-4">Zwei Geraden $g$ und $h$ können vier Lagen zueinander haben. Gehe strukturiert vor:</p>
+            <ol class="list-decimal pl-5 mb-4 space-y-4">
+                <li>
+                    <strong>Richtungsvektoren prüfen:</strong> Sind sie Vielfache voneinander (kollinear)?
+                    <ul class="list-disc pl-5 mt-2">
+                        <li><strong>JA:</strong> Geraden sind <strong>parallel</strong> oder <strong>identisch</strong>. Mache die Punktprobe mit dem Stützvektor von $h$ in $g$. Liegt er auf $g$, sind sie identisch, sonst echt parallel.</li>
+                        <li><strong>NEIN:</strong> Geraden <strong>schneiden</strong> sich oder sind <strong>windschief</strong>. Weiter zu Schritt 2.</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Gleichsetzen ($g = h$):</strong> Ergibt das LGS eine eindeutige Lösung für die Parameter, schneiden sie sich (Schnittpunkt durch Einsetzen ausrechnen). Gibt es keine Lösung, sind sie windschief.
+                </li>
+            </ol>
+        </template>
+
+        <template data-topic="5" data-title="5. Ebene aus 3 Punkten">
+            <h3 class="text-xl font-bold mb-4">Ebene in Parameterform aufstellen (aus 3 Punkten)</h3>
+            <p class="mb-2">Aus drei Punkten $A, B, C$ (die nicht auf einer Geraden liegen) wird eine Ebene $E$ gebildet:<br>
+            $E: \vec{x} = \vec{OA} + r \cdot \vec{AB} + s \cdot \vec{AC}$.</p>
+            <ul class="list-disc pl-5 mb-4">
+                <li>$\vec{OA}$ ist der Stützvektor.</li>
+                <li>$\vec{AB}$ und $\vec{AC}$ sind die Spannvektoren.</li>
+            </ul>
+        </template>
+        
+        <template data-topic="6" data-title="6. Ebene aufstellen (Sonderfälle)">
+            <h3 class="text-xl font-bold mb-4">Ebene aufstellen (Punkt & Gerade / Zwei Geraden)</h3>
+            <ul class="space-y-4">
+                <li class="bg-slate-50 p-4 rounded border border-slate-200">
+                    <strong>Aus Punkt $P$ und Gerade $g$:</strong> Der Stützvektor von $g$ wird Stützvektor der Ebene. Der Richtungsvektor von $g$ wird der erste Spannvektor. Der zweite Spannvektor ist der Verbindungsvektor vom Stützpunkt von $g$ zum Punkt $P$.
+                </li>
+                <li class="bg-slate-50 p-4 rounded border border-slate-200">
+                    <strong>Aus zwei Geraden $g$ und $h$:</strong> Die Geraden müssen sich schneiden oder echt parallel sein.
+                    <ul class="list-disc pl-5 mt-2 space-y-2 text-sm">
+                        <li><em>Schnittfall:</em> Stützvektor ist der Schnittpunkt. Spannvektoren sind die beiden Richtungsvektoren.</li>
+                        <li><em>Parallelfall:</em> Stützvektor von $g$. Erster Spannvektor ist der Richtungsvektor. Zweiter Spannvektor ist der Verbindungsvektor der beiden Stützpunkte.</li>
+                    </ul>
+                </li>
+            </ul>
+        </template>
+
+        <template data-topic="7" data-title="7/8. Punktprobe & Lagebeziehung Ebene">
+            <h3 class="text-xl font-bold mb-4">Punktprobe Ebene & Lagebeziehung Gerade/Ebene</h3>
+            <h4 class="font-bold mt-4 mb-2 text-indigo-700">1. Punktprobe Ebene</h4>
+            <p class="mb-4">Analog zur Geraden setzen wir den Punkt in die Ebenengleichung ein.
+            Man erhält ein LGS mit 3 Gleichungen und 2 Variablen ($r, s$).</p>
+            <h4 class="font-bold mt-6 mb-2 text-indigo-700">2. Lagebeziehung Gerade/Ebene</h4>
+            <p class="mb-2">Setze die Gerade $g$ und die Ebene $E$ gleich: $g = E$.
+            Bringe alle Parameter ($t, r, s$) auf eine Seite und die Zahlen auf die andere. Löse das LGS (im CAS mit <code>solve</code>).</p>
+        </template>
+
+        <template data-topic="8" data-title="9. Schattenwurf Aufgaben">
+            <h3 class="text-xl font-bold mb-4">Schattenwurf Aufgaben</h3>
+            <p class="mb-4">Lichtstrahlen fallen auf ein Objekt (z.B. eine Pyramidenspitze). Wo fällt der Schatten auf den Boden?</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="border border-amber-200 bg-amber-50 p-4 rounded">
+                    <h4 class="font-bold mb-2">Punktlichtquelle (Lampe $L$)</h4>
+                    <p class="text-sm">Der Lichtstrahl ist eine Gerade durch Lampe $L$ und den Objektpunkt $P$:<br>
+                    $g: \vec{x} = \vec{L} + t \cdot \vec{LP}$.</p>
+                </div>
+                <div class="border border-blue-200 bg-blue-50 p-4 rounded">
+                    <h4 class="font-bold mb-2">Paralleles Licht (Sonne)</h4>
+                    <p class="text-sm">Der Richtungsvektor des Lichts $\vec{v}$ ist gegeben. Gerade:<br>
+                    $g: \vec{x} = \vec{P} + t \cdot \vec{v}$.</p>
+                </div>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-200 p-4 rounded">
+                <h4 class="font-bold mb-2 text-indigo-800">Schattenpunkt berechnen:</h4>
+                <p>Den Schnittpunkt der Lichtgeraden mit der Schattenebene (meist der Boden, also die $x_1x_2$-Ebene mit $x_3 = 0$) berechnen. Dazu die 3. Zeile der Geraden gleich 0 setzen, $t$ ausrechnen und $t$ in $g$ einsetzen.</p>
+            </div>
+        </template>
+    </div>
+
+    <script>
+        // --- State Management & Data ---
+        let currentSection = 'home';
+        
+        // Exactly 50 Practice Questions
+        const practiceData = [
+            // --- Kategorie: Vektoren (1-10) ---
+            { id: 1, category: "Vektoren", q: "Berechne den Vektor $\\vec{AB}$ und seine Länge für $A(2|-1|4)$ und $B(5|3|4)$.", a: "$\\vec{AB} = \\begin{pmatrix} 3 \\\\ 4 \\\\ 0 \\end{pmatrix}$, Länge: $\\sqrt{3^2 + 4^2} = 5$." },
+            { id: 2, category: "Vektoren", q: "Berechne den Mittelpunkt $M$ der Strecke $AB$ (Punkte aus Aufg. 1).", a: "$\\vec{OM} = \\frac{1}{2}\\left(\\begin{pmatrix} 2 \\\\ -1 \\\\ 4 \\end{pmatrix} + \\begin{pmatrix} 5 \\\\ 3 \\\\ 4 \\end{pmatrix}\\right) = \\begin{pmatrix} 3{,}5 \\\\ 1 \\\\ 4 \\end{pmatrix}$. $M(3{,}5|1|4)$." },
+            { id: 3, category: "Vektoren", q: "Gegeben $\\vec{a} = \\begin{pmatrix} 2 \\\\ 4 \\\\ -2 \\end{pmatrix}$. Finde einen Vektor, der in die gleiche Richtung zeigt, aber nur halb so lang ist.", a: "$\\frac{1}{2} \\cdot \\vec{a} = \\begin{pmatrix} 1 \\\\ 2 \\\\ -1 \\end{pmatrix}$." },
+            { id: 4, category: "Vektoren", q: "Prüfe, ob $\\vec{c} = \\begin{pmatrix} 5 \\\\ 5 \\\\ 2 \\end{pmatrix}$ eine Linearkombination von $\\vec{a} = \\begin{pmatrix} 1 \\\\ 2 \\\\ 0 \\end{pmatrix}$ und $\\vec{b} = \\begin{pmatrix} 2 \\\\ 0 \\\\ 1 \\end{pmatrix}$ ist.", a: "Ansatz: $r\\vec{a} + s\\vec{b} = \\vec{c}$. LGS: $1r + 2s = 5$, $2r = 5 \\implies r=2{,}5$, $1s = 2 \\implies s=2$. Kontrolle in I: $2{,}5 + 4 = 6{,}5 \\neq 5$. Nein." },
+            { id: 5, category: "Vektoren", q: "Gegeben $A(1|1|1), B(4|2|1), C(4|5|1)$. Bestimme Punkt $D$, sodass $ABCD$ ein Parallelogramm wird.", a: "Es muss gelten: $\\vec{OD} = \\vec{OA} + \\vec{BC}$. $\\vec{BC} = \\begin{pmatrix} 0\\\\3\\\\0 \\end{pmatrix}$. $\\vec{OD} = \\begin{pmatrix} 1\\\\1\\\\1 \\end{pmatrix} + \\begin{pmatrix} 0\\\\3\\\\0 \\end{pmatrix} = \\begin{pmatrix} 1\\\\4\\\\1 \\end{pmatrix}$. $D(1|4|1)$." },
+            { id: 6, category: "Vektoren", q: "Bestimme den Parameter $a$, sodass der Vektor $\\vec{v} = \\begin{pmatrix} a \\\\ 3 \\\\ 4 \\end{pmatrix}$ die Länge 13 hat.", a: "Länge: $\\sqrt{a^2 + 3^2 + 4^2} = 13 \\implies a^2 + 25 = 169 \\implies a^2 = 144$. Also ist $a = 12$ oder $a = -12$." },
+            { id: 7, category: "Vektoren", q: "Berechne $3 \\cdot \\begin{pmatrix} 1 \\\\ -2 \\\\ 4 \\end{pmatrix} - \\begin{pmatrix} 0 \\\\ 5 \\\\ 1 \\end{pmatrix}$.", a: "$\\begin{pmatrix} 3 \\\\ -6 \\\\ 12 \\end{pmatrix} - \\begin{pmatrix} 0 \\\\ 5 \\\\ 1 \\end{pmatrix} = \\begin{pmatrix} 3 \\\\ -11 \\\\ 11 \\end{pmatrix}$." },
+            { id: 8, category: "Vektoren", q: "Sind die Vektoren $\\vec{a}=\\begin{pmatrix} 2 \\\\ 4 \\\\ -6 \\end{pmatrix}$ und $\\vec{b}=\\begin{pmatrix} -1 \\\\ -2 \\\\ 3 \\end{pmatrix}$ kollinear?", a: "Ja, denn $\\vec{a} = -2 \\cdot \\vec{b}$." },
+            { id: 9, category: "Vektoren", q: "Ein Schiff fährt von $A(2|5|0)$ nach $B(8|13|0)$. Wie weit ist es gefahren?", a: "$\\vec{AB} = \\begin{pmatrix} 6 \\\\ 8 \\\\ 0 \\end{pmatrix}$. Länge $|\\vec{AB}| = \\sqrt{36+64} = \\sqrt{100} = 10$." },
+            { id: 10, category: "Vektoren", q: "Gibt es einen Vektor der Länge 0? Wenn ja, wie nennt man ihn?", a: "Ja, der Nullvektor $\\vec{0} = \\begin{pmatrix} 0\\\\0\\\\0 \\end{pmatrix}$." },
+
+            // --- Kategorie: Skalarprodukt & Punktprobe Gerade (11-20) ---
+            { id: 11, category: "Skalarprodukt", q: "Zeige, dass das Dreieck mit $A(0|0|0), B(3|0|0)$ und $C(0|4|0)$ einen rechten Winkel bei $A$ hat.", a: "$\\vec{AB} = \\begin{pmatrix} 3\\\\0\\\\0 \\end{pmatrix}$, $\\vec{AC} = \\begin{pmatrix} 0\\\\4\\\\0 \\end{pmatrix}$. $\\vec{AB} \\cdot \\vec{AC} = 0$. Ja." },
+            { id: 12, category: "Skalarprodukt", q: "Prüfe auf Orthogonalität: $\\vec{u} = \\begin{pmatrix} 2 \\\\ -3 \\\\ 1 \\end{pmatrix}, \\vec{v} = \\begin{pmatrix} 3 \\\\ 2 \\\\ 0 \\end{pmatrix}$.", a: "$2\\cdot 3 + (-3)\\cdot 2 + 1\\cdot 0 = 6 - 6 + 0 = 0 \\implies$ orthogonal." },
+            { id: 13, category: "Skalarprodukt", q: "Bestimme $a$ so, dass die Vektoren $\\begin{pmatrix} a \\\\ 2 \\\\ 4 \\end{pmatrix}$ und $\\begin{pmatrix} 3 \\\\ -1 \\\\ 1 \\end{pmatrix}$ orthogonal sind.", a: "$3a - 2 + 4 = 0 \\implies 3a = -2 \\implies a = -2/3$." },
+            { id: 14, category: "Skalarprodukt", q: "Liegt der Ursprung $O(0|0|0)$ auf $g: \\vec{x} = \\begin{pmatrix} -2 \\\\ 4 \\\\ -6 \\end{pmatrix} + t \\begin{pmatrix} 1 \\\\ -2 \\\\ 3 \\end{pmatrix}$?", a: "$0 = -2 + t \\implies t=2$. Einsetzen liefert in allen Zeilen wahre Aussagen. Ja." },
+            { id: 15, category: "Skalarprodukt", q: "Liegt $P(3|5|-1)$ auf $g: \\vec{x} = \\begin{pmatrix} 1 \\\\ 1 \\\\ 1 \\end{pmatrix} + t \\begin{pmatrix} 1 \\\\ 2 \\\\ -1 \\end{pmatrix}$?", a: "$3 = 1+1t \\implies t=2$; $5 = 1+2t \\implies t=2$; $-1 = 1-1t \\implies t=2$. Ja." },
+            { id: 16, category: "Skalarprodukt", q: "Bestimme das Skalarprodukt von $\\vec{a}=\\begin{pmatrix} 1\\\\1\\\\1 \\end{pmatrix}$ und $\\vec{b}=\\begin{pmatrix} 2\\\\2\\\\2 \\end{pmatrix}$.", a: "$1\\cdot2 + 1\\cdot2 + 1\\cdot2 = 6$." },
+            { id: 17, category: "Skalarprodukt", q: "Gegeben sei Gerade $h: \\vec{x} = \\begin{pmatrix} 5\\\\0\\\\2 \\end{pmatrix} + s \\begin{pmatrix} 0\\\\1\\\\0 \\end{pmatrix}$. Liegt $Q(5|10|2)$ auf $h$?", a: "I. $5=5$, II. $10=s$, III. $2=2$. Ja, für $s=10$." },
+            { id: 18, category: "Skalarprodukt", q: "Ist $\\vec{u}=\\begin{pmatrix} 0\\\\0\\\\1 \\end{pmatrix}$ orthogonal zu $\\vec{v}=\\begin{pmatrix} 1\\\\1\\\\0 \\end{pmatrix}$?", a: "$0\\cdot1 + 0\\cdot1 + 1\\cdot0 = 0$. Ja, orthogonal." },
+            { id: 19, category: "Skalarprodukt", q: "Ein Punkt bewegt sich auf $g: \\vec{x} = t \\begin{pmatrix} 1\\\\1\\\\1 \\end{pmatrix}$. Erreicht er jemals $P(-5|-5|-5)$?", a: "Ja, zum Zeitpunkt $t = -5$." },
+            { id: 20, category: "Skalarprodukt", q: "Wie nennt man Vektoren, deren Skalarprodukt Null ist?", a: "Orthogonal (bzw. senkrecht zueinander)." },
+
+            // --- Kategorie: Lagebeziehung (21-30) ---
+            { id: 21, category: "Lagebeziehung", q: "Wie liegen $g: \\vec{x} = \\begin{pmatrix} 1 \\\\ 2 \\\\ 3 \\end{pmatrix} + r \\begin{pmatrix} 2 \\\\ 0 \\\\ 4 \\end{pmatrix}$ und $h_1: \\vec{x} = \\begin{pmatrix} 3 \\\\ 2 \\\\ 7 \\end{pmatrix} + s \\begin{pmatrix} -1 \\\\ 0 \\\\ -2 \\end{pmatrix}$ zueinander?", a: "Richtungsvektoren kollinear. Punktprobe mit (3|2|7) in $g$ liefert immer $r=1$. **Identisch**." },
+            { id: 22, category: "Lagebeziehung", q: "Wie liegen $g$ (aus Aufg. 21) und $h_2: \\vec{x} = \\begin{pmatrix} 5 \\\\ 2 \\\\ 1 \\end{pmatrix} + s \\begin{pmatrix} 1 \\\\ 1 \\\\ 0 \\end{pmatrix}$ zueinander?", a: "Nicht kollinear. LGS ergibt aus II: $s=0$. In I: $r=2$. In III: $11=1$ (Widerspruch). **Windschief**." },
+            { id: 23, category: "Lagebeziehung", q: "Bestimme den Schnittpunkt der Geraden $g: \\vec{x} = \\begin{pmatrix} 1 \\\\ 0 \\\\ 0 \\end{pmatrix} + r \\begin{pmatrix} 1 \\\\ 1 \\\\ 1 \\end{pmatrix}$ und $h: \\vec{x} = \\begin{pmatrix} 3 \\\\ 2 \\\\ 0 \\end{pmatrix} + s \\begin{pmatrix} -1 \\\\ 0 \\\\ 1 \\end{pmatrix}$.", a: "Gleichsetzen: LGS hat keine Lösung ($r=2, s=2$ führt in I zu $3\\neq 1$). **Windschief**, kein Schnittpunkt!" },
+            { id: 24, category: "Lagebeziehung", q: "Zwei Geraden haben kollineare Richtungsvektoren. Welche Lagen sind möglich?", a: "Sie sind entweder echt parallel oder identisch." },
+            { id: 25, category: "Lagebeziehung", q: "Gegeben $g: \\vec{x} = t \\begin{pmatrix} 1\\\\0\\\\0 \\end{pmatrix}$ und die x-Achse. Wie liegen sie zueinander?", a: "Die Gleichung repräsentiert exakt die x-Achse. Sie sind identisch." },
+            { id: 26, category: "Lagebeziehung", q: "Wie liegen $g: \\vec{x} = \\begin{pmatrix} 0\\\\1\\\\0 \\end{pmatrix} + t \\begin{pmatrix} 1\\\\0\\\\0 \\end{pmatrix}$ und $h: \\vec{x} = \\begin{pmatrix} 0\\\\2\\\\0 \\end{pmatrix} + s \\begin{pmatrix} 1\\\\0\\\\0 \\end{pmatrix}$ zueinander?", a: "Kollinear. Punktprobe scheitert. Echt parallel." },
+            { id: 27, category: "Lagebeziehung", q: "Was bedeutet es anschaulich, wenn zwei Geraden windschief sind?", a: "Sie verlaufen im Raum in unterschiedliche Richtungen, schneiden sich aber nicht (wie zwei Flugzeuge auf unterschiedlichen Höhen)." },
+            { id: 28, category: "Lagebeziehung", q: "Schneiden sich $g: \\vec{x} = t\\begin{pmatrix} 1\\\\1\\\\0 \\end{pmatrix}$ und $h: \\vec{x} = s\\begin{pmatrix} 0\\\\1\\\\1 \\end{pmatrix}$?", a: "Beide haben den Stützvektor $\\vec{0}$. Sie schneiden sich im Ursprung $S(0|0|0)$ (für $t=0, s=0$)." },
+            { id: 29, category: "Lagebeziehung", q: "Sind die Geraden mit Richtungsvektoren $\\begin{pmatrix} 1\\\\2\\\\3 \\end{pmatrix}$ und $\\begin{pmatrix} 2\\\\4\\\\6 \\end{pmatrix}$ parallel/identisch?", a: "Ja, der zweite ist das Doppelte des ersten. Sie sind definitiv parallel oder identisch." },
+            { id: 30, category: "Lagebeziehung", q: "Ein LGS beim Gleichsetzen zweier Geraden hat exakt eine Lösung. Was bedeutet das?", a: "Die Geraden haben genau einen Schnittpunkt." },
+
+            // --- Kategorie: Ebenen (31-40) ---
+            { id: 31, category: "Ebenen", q: "Stelle die Ebene $E$ auf, die die Gerade $g: \\vec{x} = \\begin{pmatrix} 1\\\\1\\\\1 \\end{pmatrix} + t \\begin{pmatrix} 2\\\\0\\\\1 \\end{pmatrix}$ und den Punkt $P(3|0|0)$ enthält.", a: "$E: \\vec{x} = \\begin{pmatrix} 1\\\\1\\\\1 \\end{pmatrix} + t \\begin{pmatrix} 2\\\\0\\\\1 \\end{pmatrix} + s \\begin{pmatrix} 2 \\\\ -1 \\\\ -1 \\end{pmatrix}$." },
+            { id: 32, category: "Ebenen", q: "Prüfe, ob der Punkt $P(3|1|2)$ in der Ebene $E: \\vec{x} = \\begin{pmatrix} 1\\\\1\\\\1 \\end{pmatrix} + r \\begin{pmatrix} 2\\\\0\\\\1 \\end{pmatrix} + s \\begin{pmatrix} 0\\\\1\\\\0 \\end{pmatrix}$ liegt.", a: "LGS ergibt: $r=1, s=0$. Kontrolle in III: $2 = 1+1$. Ja, er liegt in der Ebene." },
+            { id: 33, category: "Ebenen", q: "Stelle die Ebene $E$ durch $A(0|0|0), B(2|0|0), C(0|3|0)$ auf.", a: "$E: \\vec{x} = \\begin{pmatrix} 0\\\\0\\\\0 \\end{pmatrix} + r \\begin{pmatrix} 2\\\\0\\\\0 \\end{pmatrix} + s \\begin{pmatrix} 0\\\\3\\\\0 \\end{pmatrix}$." },
+            { id: 34, category: "Ebenen", q: "Liegt der Punkt $P(2|3|0)$ in der Ebene $E$ aus Aufgabe 33?", a: "LGS: $2=2r \\implies r=1; 3=3s \\implies s=1; 0=0$. Ja." },
+            { id: 35, category: "Ebenen", q: "Wie viele Stützvektoren hat eine Ebene?", a: "Unendlich viele (jeder Punkt der Ebene kann Stützvektor sein)." },
+            { id: 36, category: "Ebenen", q: "Was ist falsch an der Gleichung $E: \\vec{x} = \\vec{p} + r\\vec{u} + s\\vec{u}$?", a: "Die Spannvektoren dürfen nicht identisch oder Vielfache voneinander sein, sonst spannt es nur eine Gerade auf." },
+            { id: 37, category: "Ebenen", q: "Stelle die $x_1x_2$-Boden-Ebene in Parameterform auf.", a: "$E: \\vec{x} = \\begin{pmatrix} 0\\\\0\\\\0 \\end{pmatrix} + r\\begin{pmatrix} 1\\\\0\\\\0 \\end{pmatrix} + s\\begin{pmatrix} 0\\\\1\\\\0 \\end{pmatrix}$." },
+            { id: 38, category: "Ebenen", q: "Welche Koordinate ist in der $x_1x_2$-Ebene für jeden Punkt null?", a: "Die $x_3$-Koordinate ist immer 0." },
+            { id: 39, category: "Ebenen", q: "Gegeben sei Ebene E mit $r$-Spannvektor $\\begin{pmatrix} 1\\\\0\\\\0 \\end{pmatrix}$. Ist die Ebene parallel zur $x_1$-Achse?", a: "Ja, der Vektor zeigt genau in Richtung der $x_1$-Achse." },
+            { id: 40, category: "Ebenen", q: "Liegt $P(0|0|5)$ in der $x_1x_2$-Ebene?", a: "Nein, da seine $x_3$-Koordinate 5 ist (nicht 0)." },
+
+            // --- Kategorie: Ebene/Gerade & Schatten (41-50) ---
+            { id: 41, category: "Schatten", q: "Eine Gerade schneidet die Ebene $E: x_3=0$. Berechne den Durchstoßpunkt von $g: \\vec{x} = \\begin{pmatrix} 1 \\\\ 1 \\\\ 4 \\end{pmatrix} + t \\begin{pmatrix} 2 \\\\ 0 \\\\ -2 \\end{pmatrix}$.", a: "$x_3 = 0 \\implies 4 - 2t = 0 \\implies t = 2$. Durchstoßpunkt $D(5 | 1 | 0)$." },
+            { id: 42, category: "Schatten", q: "Berechne den Schnittpunkt von $g: \\vec{x} = \\begin{pmatrix} 2 \\\\ 2 \\\\ 5 \\end{pmatrix} + t \\begin{pmatrix} 0 \\\\ 0 \\\\ -1 \\end{pmatrix}$ mit der Boden-Ebene ($x_3=0$).", a: "$5 - 1t = 0 \\implies t=5$. Einsetzen in $g$: $S(2|2|0)$." },
+            { id: 43, category: "Schatten", q: "Eine Lampe hängt in $L(5|5|10)$. Eine Fahnenstangenspitze ist in $S(2|2|4)$. Gib die Gleichung des Lichtstrahls an.", a: "$g: \\vec{x} = \\begin{pmatrix} 5\\\\5\\\\10 \\end{pmatrix} + t \\begin{pmatrix} -3\\\\-3\\\\-6 \\end{pmatrix}$." },
+            { id: 44, category: "Schatten", q: "Sonnenlicht fällt parallel mit $\\vec{v} = \\begin{pmatrix} 1 \\\\ 2 \\\\ -1 \\end{pmatrix}$. Die Spitze liegt in $P(4|4|6)$. Schatten auf $x_3=0$?", a: "$x_3=0 \\implies 6-t=0 \\implies t=6$. $S(10|16|0)$." },
+            { id: 45, category: "Schatten", q: "Eine Gerade verläuft parallel zur Ebene E. Wie viele Schnittpunkte gibt es?", a: "Gar keinen. Die Gerade durchstößt die Ebene nie." },
+            { id: 46, category: "Schatten", q: "Das LGS von Gerade=Ebene ergibt $0=0$. Was bedeutet das?", a: "Es gibt unendlich viele Lösungen. Die Gerade liegt komplett innerhalb der Ebene." },
+            { id: 47, category: "Schatten", q: "Ein Lichtstrahl hat die Gleichung $g: \\vec{x} = \\begin{pmatrix} 0\\\\0\\\\10 \\end{pmatrix} + t\\begin{pmatrix} 0\\\\0\\\\-1 \\end{pmatrix}$. Wo trifft er den Boden?", a: "$10 - t = 0 \\implies t=10$. Er trifft im Ursprung $(0|0|0)$ auf." },
+            { id: 48, category: "Schatten", q: "Ein Schattenpunkt ist berechnet als $S(5|5|-2)$. Kann das auf dem ebenen Boden ($x_3=0$) sein?", a: "Nein, da die $x_3$-Koordinate -2 ist und nicht 0. Er läge unter der Erde." },
+            { id: 49, category: "Schatten", q: "Eine senkrechte Stange hat die Spitze $P(2|2|5)$. Die Lichtquelle (Lampe) ist $L(2|6|10)$. Bestimme den Schattenpunkt auf dem Boden ($x_3=0$).", a: "Lichtgerade $g: \\vec{x} = \\begin{pmatrix} 2 \\\\ 6 \\\\ 10 \\end{pmatrix} + t \\begin{pmatrix} 0 \\\\ -4 \\\\ -5 \\end{pmatrix}$. $x_3=0 \\implies 10 - 5t = 0 \\implies t=2$. Schatten: $S(2 | -2 | 0)$." },
+            { id: 50, category: "Schatten", q: "In welchem Punkt durchstößt die Gerade $g: \\vec{x} = \\begin{pmatrix} 4 \\\\ 1 \\\\ 2 \\end{pmatrix} + t \\begin{pmatrix} -2 \\\\ 3 \\\\ 1 \\end{pmatrix}$ die $x_2x_3$-Ebene?", a: "Die $x_2x_3$-Ebene bedeutet $x_1=0$. Also $4 - 2t = 0 \\implies t=2$. Durchstoßpunkt durch Einsetzen: $D(0 | 7 | 4)$." }
+        ];
+
+        // --- Core Application Logic ---
+        
+        // Navigation Function
+        function nav(sectionId) {
+            // Hide all sections
+            ['home', 'theory', 'practice', 'exams'].forEach(id => {
+                const sec = document.getElementById('sec-' + id);
+                if (sec) {
+                    sec.classList.add('hidden');
+                    sec.classList.remove('flex');
+                }
+                
+                // Update sidebar button styles
+                const btn = document.getElementById('btn-' + id);
+                if (btn) {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('tab-inactive');
+                }
+            });
+
+            // Show target section
+            const target = document.getElementById('sec-' + sectionId);
+            if (target) {
+                target.classList.remove('hidden');
+                if(sectionId === 'theory') {
+                    target.classList.add('flex'); // Theory needs flexbox layout
+                }
+            }
+            
+            // Set active button
+            const activeBtn = document.getElementById('btn-' + sectionId);
+            if(activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('tab-inactive');
+            }
+
+            // Close mobile menu
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) {
+                sidebar.classList.add('-translate-x-full');
+            }
+            currentSection = sectionId;
+        }
+
+        // Toggle elements (accordions/solutions)
+        function toggleElement(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                if (el.classList.contains('hidden')) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            }
+        }
+
+        // --- Theory Section Initialization ---
+        function initTheory() {
+            const navContainer = document.getElementById('theory-nav');
+            const templates = document.querySelectorAll('#data-store template[data-topic]');
+            
+            templates.forEach((tmpl, index) => {
+                const title = tmpl.getAttribute('data-title');
+                const topicId = tmpl.getAttribute('data-topic');
+                
+                // Create Nav Button
+                const li = document.createElement('li');
+                li.innerHTML = `<button onclick="loadTheory('${topicId}')" id="th-btn-${topicId}" class="w-full text-left px-6 py-3 hover:bg-slate-50 text-slate-700 transition font-medium focus:bg-indigo-50 focus:text-indigo-700">${title}</button>`;
+                navContainer.appendChild(li);
+            });
+        }
+
+        function loadTheory(topicId) {
+            const contentContainer = document.getElementById('theory-content');
+            const tmpl = document.querySelector(`template[data-topic="${topicId}"]`);
+            
+            if (tmpl && contentContainer) {
+                // Clone template content
+                contentContainer.innerHTML = '';
+                contentContainer.appendChild(tmpl.content.cloneNode(true));
+                
+                // Render KaTeX in new content
+                if (typeof renderMathInElement === 'function') {
+                    renderMathInElement(contentContainer, {
+                        delimiters: [
+                            {left: "$$", right: "$$", display: true},
+                            {left: "$", right: "$", display: false},
+                            {left: "\\(", right: "\\)", display: false},
+                            {left: "\\[", right: "\\]", display: true}
+                        ],
+                        throwOnError: false
+                    });
+                }
+
+                // Style active button
+                document.querySelectorAll('#theory-nav button').forEach(b => {
+                    b.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-l-4', 'border-indigo-600');
+                });
+                const activeBtn = document.getElementById(`th-btn-${topicId}`);
+                if (activeBtn) activeBtn.classList.add('bg-indigo-50', 'text-indigo-700', 'border-l-4', 'border-indigo-600');
+            }
+        }
+
+        // --- Practice Section Initialization ---
+        function initPractice() {
+            renderPracticeCards(practiceData);
+        }
+
+        function renderPracticeCards(data) {
+            const container = document.getElementById('practice-container');
+            if (!container) return;
+            
+            container.innerHTML = '';
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden';
+                card.innerHTML = `
+                    <div class="p-5 cursor-pointer hover:bg-slate-50 flex justify-between items-start gap-4 transition" onclick="toggleElement('ans-${item.id}')">
+                        <div class="flex-1">
+                            <span class="inline-block px-2 py-1 bg-indigo-100 text-indigo-800 text-xs font-bold rounded mb-2">Aufgabe ${item.id}</span>
+                            <p class="text-slate-800 font-medium">${item.q}</p>
+                        </div>
+                        <div class="text-indigo-400 text-xl font-bold p-2">+</div>
+                    </div>
+                    <div id="ans-${item.id}" class="hidden bg-slate-50 border-t border-slate-200 p-5">
+                        <h5 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Lösung</h5>
+                        <p class="text-slate-800">${item.a}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Render math for practice cards
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(container, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function filterPractice(category) {
+            // Update button styles
+            document.querySelectorAll('.practice-filter').forEach(btn => {
+                btn.classList.remove('bg-indigo-100', 'text-indigo-800', 'active');
+                btn.classList.add('hover:bg-slate-100', 'text-slate-600');
+            });
+            event.target.classList.remove('hover:bg-slate-100', 'text-slate-600');
+            event.target.classList.add('bg-indigo-100', 'text-indigo-800', 'active');
+
+            // Filter data
+            if (category === 'all') {
+                renderPracticeCards(practiceData);
+            } else {
+                const filtered = practiceData.filter(item => item.category === category);
+                renderPracticeCards(filtered);
+            }
+        }
+
+        // --- Exams Section ---
+        function switchExam(id) {
+            // Safely reset all exam contents and buttons for 1 through 7
+            [1, 2, 3, 4, 5, 6, 7].forEach(examId => {
+                const content = document.getElementById('exam-content-' + examId);
+                const btn = document.getElementById('btn-exam-' + examId);
+                
+                if (content) {
+                    content.classList.add('hidden');
+                }
+                if (btn) {
+                    btn.className = "px-6 py-3 font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-700 whitespace-nowrap transition-colors";
+                }
+            });
+            
+            // Activate the requested exam
+            const activeContent = document.getElementById('exam-content-' + id);
+            const activeBtn = document.getElementById('btn-exam-' + id);
+            
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+            }
+            if (activeBtn) {
+                activeBtn.className = "px-6 py-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 whitespace-nowrap transition-colors";
+            }
+        }
+
+        // --- Initialization ---
+        document.addEventListener("DOMContentLoaded", () => {
+            initTheory();
+            initPractice();
+
+            // Mobile menu toggle
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const sidebar = document.getElementById('sidebar');
+            if (mobileBtn && sidebar) {
+                mobileBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('-translate-x-full');
+                });
+            }
+
+            // Render math globally on load for static content (Exams, Home)
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: "$$", right: "$$", display: true},
+                        {left: "$", right: "$", display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+        });
+
+    </script>
+</body>
+</html>
